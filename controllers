@@ -1,0 +1,49 @@
+<?php
+// controllers/MainController.php
+
+class MainController {
+    private $db;
+    private $model;
+
+    public function __construct($dbConnection, $modelObject) {
+        $this->db = $dbConnection;
+        $this->model = $modelObject;
+    }
+
+    // Menangani tampilan utama (Read + Search)
+    public function index() {
+        $keyword = isset($_GET['search']) ? $_GET['search'] : '';
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = 5; // Jumlah data per halaman untuk Pagination
+
+        // Memanggil fungsi pencarian & pagination dari Model
+        $data = $this->model->getAll($keyword, $page, $limit);
+        $totalData = $this->model->countAll($keyword);
+        $totalPages = ceil($totalData / $limit);
+
+        // Kirim data ke View
+        require_once 'views/dashboard.php';
+    }
+
+    // Menangani proses tambah data (Create)
+    public function store() {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $nama = $_POST['nama'];
+            $harga = $_POST['harga'];
+
+            if ($this->model->insert($nama, $harga)) {
+                header("Location: index.php?status=success");
+            } else {
+                echo "Gagal menambah data.";
+            }
+        }
+    }
+
+    // Menangani proses hapus (Delete)
+    public function delete($id) {
+        if ($this->model->destroy($id)) {
+            header("Location: index.php?status=deleted");
+        }
+    }
+}
+?>

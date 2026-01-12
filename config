@@ -1,0 +1,31 @@
+<?php
+// config.php
+
+class Database {
+    // Properti untuk menyimpan kredensial database
+    private $host = "localhost";
+    private $user = "root";
+    private $pass = "";
+    private $db   = "nama_database_anda"; // Ganti dengan nama database UAS Anda
+    public $conn;
+
+    // Method untuk melakukan koneksi
+    public function getConnection() {
+        $this->conn = null;
+
+        try {
+            // Membuat koneksi dengan MySQLi (pendekatan OOP)
+            $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->db);
+            
+            // Cek jika koneksi gagal
+            if ($this->conn->connect_error) {
+                die("Koneksi Gagal: " . $this->conn->connect_error);
+            }
+        } catch (Exception $e) {
+            echo "Error: " . $e->getMessage();
+        }
+
+        return $this->conn;
+    }
+}
+?>

@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Jika file atau folder fisik tidak ada, arahkan semua ke index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Aturan routing: mengubah /produk menjadi index.php?url=produk
+RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]

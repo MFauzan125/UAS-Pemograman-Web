@@ -1,0 +1,56 @@
+<?php
+// models/ProductModel.php
+
+class ProductModel {
+    private $db;
+    private $table = "products"; // Sesuaikan dengan nama tabel Anda
+
+    public function __construct($dbConnection) {
+        $this->db = $dbConnection;
+    }
+
+    // Mengambil data dengan Filter Pencarian dan Pagination
+    public function getAll($keyword = "", $page = 1, $limit = 5) {
+        $offset = ($page - 1) * $limit;
+        
+        // Query dengan Filter Pencarian (LIKE)
+        $query = "SELECT * FROM " . $this->table . " WHERE nama_produk LIKE ? LIMIT ? OFFSET ?";
+        
+        $stmt = $this->db->prepare($query);
+        $search = "%$keyword%";
+        $stmt->bind_param("sii", $search, $limit, $offset);
+        $stmt->execute();
+        
+        $result = $stmt->get_result();
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    // Menghitung total data untuk keperluan Pagination
+    public function countAll($keyword = "") {
+        $query = "SELECT COUNT(*) as total FROM " . $this->table . " WHERE nama_produk LIKE ?";
+        $stmt = $this->db->prepare($query);
+        $search = "%$keyword%";
+        $stmt->bind_param("s", $search);
+        $stmt->execute();
+        
+        $result = $stmt->get_result()->fetch_assoc();
+        return $result['total'];
+    }
+
+    // Menambahkan data baru (Create)
+    public function insert($nama, $harga) {
+        $query = "INSERT INTO " . $this->table . " (nama_produk, harga) VALUES (?, ?)";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("si", $nama, $harga);
+        return $stmt->execute();
+    }
+
+    // Menghapus data (Delete)
+    public function destroy($id) {
+        $query = "DELETE FROM " . $this->table . " WHERE id = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("i", $id);
+        return $stmt->execute();
+    }
+}
+?>
